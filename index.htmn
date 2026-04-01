@@ -1,0 +1,157 @@
+import { useState } from "react";
+
+const questions = [
+  {
+    question: "연애할 때 나는?",
+    options: [
+      { text: "자주 연락하고 표현한다", type: "애정표현형" },
+      { text: "적당한 거리 유지가 좋다", type: "자유형" },
+      { text: "상대에게 맞춰준다", type: "헌신형" },
+      { text: "주도적으로 이끈다", type: "리드형" },
+    ],
+  },
+  {
+    question: "데이트 스타일은?",
+    options: [
+      { text: "소소한 일상 데이트", type: "헌신형" },
+      { text: "새로운 경험 위주", type: "자유형" },
+      { text: "분위기 좋은 곳", type: "애정표현형" },
+      { text: "계획적으로 움직임", type: "리드형" },
+    ],
+  },
+  {
+    question: "싸웠을 때 나는?",
+    options: [
+      { text: "바로 풀려고 한다", type: "애정표현형" },
+      { text: "시간을 갖는다", type: "자유형" },
+      { text: "상대 입장을 먼저 본다", type: "헌신형" },
+      { text: "문제 해결 중심", type: "리드형" },
+    ],
+  },
+  {
+    question: "연애에서 중요한 건?",
+    options: [
+      { text: "감정 표현", type: "애정표현형" },
+      { text: "자유와 개인시간", type: "자유형" },
+      { text: "배려와 안정감", type: "헌신형" },
+      { text: "목표와 방향성", type: "리드형" },
+    ],
+  },
+  {
+    question: "연락 스타일은?",
+    options: [
+      { text: "자주 연락해야 한다", type: "애정표현형" },
+      { text: "필요할 때만", type: "자유형" },
+      { text: "상대에 맞춘다", type: "헌신형" },
+      { text: "정해진 패턴 선호", type: "리드형" },
+    ],
+  },
+];
+
+const results = {
+  애정표현형: {
+    desc: "감정 표현이 풍부하고 사랑을 적극적으로 표현하는 스타일",
+    match: "자유형 (서로 균형 잡힘)",
+  },
+  자유형: {
+    desc: "개인 시간과 자유를 중요하게 생각하는 스타일",
+    match: "애정표현형 (감정 보완)",
+  },
+  헌신형: {
+    desc: "상대를 배려하고 맞춰주는 따뜻한 스타일",
+    match: "리드형 (안정감 제공)",
+  },
+  리드형: {
+    desc: "연애를 주도하고 방향을 이끄는 스타일",
+    match: "헌신형 (서로 잘 맞음)",
+  },
+};
+
+export default function LoveStyleApp() {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState([]);
+  const [result, setResult] = useState(null);
+
+  const handleAnswer = (type) => {
+    const newAnswers = [...answers, type];
+    setAnswers(newAnswers);
+
+    if (step + 1 < questions.length) {
+      setStep(step + 1);
+    } else {
+      calculateResult(newAnswers);
+    }
+  };
+
+  const calculateResult = (answers) => {
+    const count = {};
+    answers.forEach((a) => {
+      count[a] = (count[a] || 0) + 1;
+    });
+
+    const finalType = Object.keys(count).reduce((a, b) =>
+      count[a] > count[b] ? a : b
+    );
+
+    setResult(finalType);
+  };
+
+  const restart = () => {
+    setStep(0);
+    setAnswers([]);
+    setResult(null);
+  };
+
+  return (
+    <div style={{ padding: "20px", textAlign: "center" }}>
+      <h1>💖 연애 스타일 테스트</h1>
+
+      {!result ? (
+        <div>
+          <h2>{questions[step].question}</h2>
+          {questions[step].options.map((opt, idx) => (
+            <button
+              key={idx}
+              onClick={() => handleAnswer(opt.type)}
+              style={{
+                display: "block",
+                margin: "10px auto",
+                padding: "10px 20px",
+                borderRadius: "10px",
+                border: "none",
+                background: "#ff7aa2",
+                color: "white",
+                cursor: "pointer",
+              }}
+            >
+              {opt.text}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div>
+          <h2>✨ 당신의 연애 스타일은?</h2>
+          <h1>{result}</h1>
+          <p>{results[result].desc}</p>
+
+          <h3>💑 잘 맞는 스타일</h3>
+          <p>{results[result].match}</p>
+
+          <button
+            onClick={restart}
+            style={{
+              marginTop: "20px",
+              padding: "10px 20px",
+              borderRadius: "10px",
+              border: "none",
+              background: "#333",
+              color: "white",
+            }}
+          >
+            다시하기
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
